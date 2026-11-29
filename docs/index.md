@@ -1,6 +1,6 @@
 # log4cats
 
-[![Build Status](https://github.com/typelevel/log4cats/workflows/Continuous%20Integration/badge.svg?branch=main)](https://github.com/typelevel/log4cats/actions?query=branch%3Amain+workflow%3A%22Continuous+Integration%22) [![Maven Central](https://maven-badges.herokuapp.com/maven-central/org.typelevel/log4cats-core_2.12/badge.svg)](https://maven-badges.herokuapp.com/maven-central/org.typelevel/log4cats-core_2.12)
+[![Build Status](https://github.com/typelevel/log4cats/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/typelevel/log4cats/actions/workflows/ci.yml) [![Maven Central](https://img.shields.io/maven-central/v/org.typelevel/log4cats-core_2.13)](https://img.shields.io/maven-central/v/org.typelevel/log4cats-core_2.13)
 
 ## Project Goals
 
