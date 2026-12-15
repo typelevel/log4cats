@@ -131,6 +131,10 @@ class LoggerUsingService[F[_]: LoggerFactory : Monad] {
 new LoggerUsingService[IO].use("foo")
 ```
 
+## Encoding structured values
+
+See [Encoding structured values](encoding.md) for the encoding API and examples.
+
 ## CVE-2021-44228 ("log4shell")
 
 log4cats is not directly susceptible to CVS-2021-44228.  The
