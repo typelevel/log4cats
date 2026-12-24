@@ -17,14 +17,16 @@
 package org.typelevel.log4cats.encoding
 
 /**
- * Describes a value using operations supplied by its destination.
- *
- * Each invocation chooses its own representation `V`; an encoder does not require an intermediate
- * value tree. Implementations should be pure and deterministic for a given input. Destinations may
- * encode the same value independently, so encoding must not consume or mutate the input. Exceptions
- * from the encoder or destination propagate to the caller.
+ * An encoder from type `A` directly to a destination encoding without an intermediate
+ * representation.
  */
 trait Encoder[-A] {
+  /**
+    * Encode a `value` of type `A` directly to representation `V` using the provided encoding `target`.
+    *
+    * Implementations of `encode` must be deterministic and have no side effects
+    * besides calling `target` methods. `value` must never be modified, as it may be 
+    * encoded multiple times.
   def encode[V](value: A)(target: ValueEncoding[V]): V
 
   final def contramap[B](f: B => A): Encoder[B] = new Encoder[B] {

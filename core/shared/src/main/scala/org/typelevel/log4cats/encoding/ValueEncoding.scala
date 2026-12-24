@@ -26,11 +26,10 @@ package org.typelevel.log4cats.encoding
  * representation at every destination.
  *
  * Encoders must not retain builders beyond an encoding invocation or use a builder concurrently.
- * Separate invocations must use separate builders. Scalar operations do not require builders.
  */
 trait ValueEncoding[V] {
 
-  /** An explicit empty value, such as null at a JSON destination; this does not omit a field. */
+  /** An explicit empty value, such as null at a JSON destination. This will not omit or remove a field when used in an object builder. */
   def empty: V
 
   def text(value: String): V
