@@ -1,7 +1,19 @@
 # Encoding structured values
 
 The application chooses what to log with `Encoder[A]`. Each backend supplies
-a `ValueEncoding[V]` that builds its own representation, such as JSON or text.
+a `ValueEncoding[V]` that builds its own representation. For example, an
+SLF4J backend can use `ValueEncoding[AnyRef]` to encode an object as a
+Java map and pass it to SLF4J as the value in a key-value pair.
+
+## Why use mutable builders?
+
+To keep logging overhead low, object and array builders let a backend build
+its output directly. It can avoid creating an intermediate value tree or
+allocating a new immutable collection on each write.
+
+Neither `Encoder` nor `ValueEncoding` needs mutable state. Mutation stays
+inside the builders for one `encode` call. The encoder must leave the input
+unchanged and have no other side effects.
 
 ## Writing an encoder
 
@@ -12,6 +24,7 @@ to group several fields.
 import org.typelevel.log4cats.encoding.{Encoder, ValueEncoding}
 
 case class OrderId(value: String)
+
 case class Checkout(orderId: OrderId, durationMs: Long)
 
 implicit val orderIdEncoder: Encoder[OrderId] =
@@ -27,10 +40,10 @@ implicit val checkoutEncoder: Encoder[Checkout] = new Encoder[Checkout] {
 }
 ```
 
-Several backends may encode the same input. Leave it unchanged and write
-the same fields each time. Let errors reach the caller.
+Several backends may encode the same input. Write the same fields each
+time and let errors reach the caller.
 
-Keep each builder local to one `encode` call. Never use it concurrently.
+Never use a builder concurrently or reuse it across calls.
 Call `result()` once after the last write, then stop using the builder.
 To omit a field, skip `put`. Passing `target.empty` writes an explicit
 empty value, such as JSON `null`.
@@ -43,17 +56,11 @@ unchanged. They pass `Int` and `Long` to `int64` as a `Long`, and `Float` and
 
 ## Implementing `ValueEncoding[V]`
 
-Each destination implements `ValueEncoding[V]` and chooses its output type `V`.
-The same `Encoder[Checkout]` can target both destinations below.
-
-- An SLF4J 2 backend can implement `ValueEncoding[AnyRef]` to encode a
-  checkout as a Java map for an SLF4J key-value pair.
-- A Circe adapter can implement `ValueEncoding[io.circe.Json]` to encode
-  the same checkout as a JSON object.
+Each destination chooses its output type `V`. A Circe adapter can implement
+`ValueEncoding[io.circe.Json]` to produce a JSON object with the same
+`Encoder[Checkout]` used for SLF4J.
 
 Each call to `obj()` or `array()` must return an independent builder.
-Builders can write directly into your backend's data structures to avoid
-creating an intermediate value tree.
 
 - Object builders keep the last value for each field name. Field order is unspecified.
 - Array builders preserve insertion order.

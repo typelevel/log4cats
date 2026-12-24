@@ -23,10 +23,7 @@ package org.typelevel.log4cats.encoding
  */
 trait ValueEncoding[V] {
 
-  /**
-   * An explicit empty value, such as JSON null. Use `put` to write it as a field value. To omit the
-   * field, skip `put`.
-   */
+  /** An explicit empty value, such as JSON null. */
   def empty: V
 
   def text(value: String): V

@@ -27,6 +27,8 @@ trait Encoder[-A] {
    *
    * Implementations of `encode` must be deterministic and have no side effects besides calling
    * `target` methods. `value` must never be modified, as it may be encoded multiple times.
+   *
+   * Let exceptions from the target and its builders propagate to the caller.
    */
   def encode[V](value: A)(target: ValueEncoding[V]): V
 
