@@ -30,6 +30,7 @@ val catsV = "2.13.0"
 val catsEffectV = "3.7.1"
 val slf4jV = "1.7.36"
 val munitCatsEffectV = "2.2.1"
+val munitScalaCheckV = "1.3.1"
 val logbackClassicV = "1.2.13"
 
 Global / onChangedBuildSource := ReloadOnSourceChanges
@@ -46,8 +47,9 @@ lazy val core = crossProject(JSPlatform, JVMPlatform, NativePlatform)
   .settings(
     name := "log4cats-core",
     libraryDependencies ++= Seq(
-      "org.typelevel" %%% "cats-core"       % catsV,
-      "org.typelevel" %%% "cats-effect-std" % catsEffectV
+      "org.typelevel" %%% "cats-core"        % catsV,
+      "org.typelevel" %%% "cats-effect-std"  % catsEffectV,
+      "org.scalameta" %%% "munit-scalacheck" % munitScalaCheckV % Test
     ),
     libraryDependencies ++= {
       if (tlIsScala3.value) Seq.empty
