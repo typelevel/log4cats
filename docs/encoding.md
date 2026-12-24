@@ -57,9 +57,11 @@ There are built-in encoders for `Array[Byte]`, `BigDecimal`, `Boolean`, `Double`
 
 ## Implementing `ValueEncoding[V]`
 
-Each destination has its own output type `V`. A Circe adapter can implement
-`ValueEncoding[io.circe.Json]` to produce a JSON object with the same
-`Encoder[Checkout]` used for SLF4J.
+The same `Encoder[Checkout]` can produce different output for each backend.
+A console logger could use `ValueEncoding[String]` to render
+`order.id=A123 duration.ms=42` as part of the log line. An SLF4J adapter
+could use `ValueEncoding[AnyRef]` to build a Java map with the same two
+fields and attach it to the log event under a key such as `checkout`.
 
 Each call to `obj()` or `array()` must return an independent builder.
 
