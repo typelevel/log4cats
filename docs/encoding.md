@@ -56,7 +56,7 @@ unchanged. They pass `Int` and `Long` to `int64` as a `Long`, and `Float` and
 
 ## Implementing `ValueEncoding[V]`
 
-Each destination chooses its output type `V`. A Circe adapter can implement
+Each destination has its own output type `V`. A Circe adapter can implement
 `ValueEncoding[io.circe.Json]` to produce a JSON object with the same
 `Encoder[Checkout]` used for SLF4J.
 
