@@ -52,7 +52,8 @@ empty value, such as JSON `null`.
 
 The built-in encoders pass `String`, `Boolean`, `BigDecimal`, and `Array[Byte]`
 unchanged. They pass `Int` and `Long` to `int64` as a `Long`, and `Float` and
-`Double` to `float64` as a `Double`.
+There are built-in encoders for `Array[Byte]`, `BigDecimal`, `Boolean`, `Double`, `Float`, `Int` and `Long` and `String`. `Int` and `Float` are encoded as the corresponding 64-bit types.
+
 
 ## Implementing `ValueEncoding[V]`
 
