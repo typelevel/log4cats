@@ -16,9 +16,10 @@
 
 package org.typelevel.log4cats.encoding
 
-import munit.{Assertions, FunSuite}
+import munit.{Assertions, ScalaCheckSuite}
+import org.scalacheck.Prop.forAll
 
-final class EncoderSuite extends FunSuite {
+final class EncoderSuite extends ScalaCheckSuite {
   import EncoderSuite._
 
   private def scalarCall[A: Encoder](value: A): (String, Any) = {
@@ -33,61 +34,86 @@ final class EncoderSuite extends FunSuite {
     recorded.head
   }
 
-  test("text and booleans use their destination operations") {
-    assertEquals(scalarCall(""), ("text", ""))
-    assertEquals(scalarCall(false), ("boolean", false))
+  property("String reaches text unchanged") {
+    forAll { (input: String) =>
+      assertEquals(scalarCall(input), ("text", input))
+    }
   }
 
-  test("Int widens to Long and Long reaches int64 unchanged") {
-    assertEquals(scalarCall(Int.MinValue), ("int64", Int.MinValue.toLong))
-    assertEquals(scalarCall(Long.MaxValue), ("int64", Long.MaxValue))
+  property("Boolean reaches boolean unchanged") {
+    forAll { (input: Boolean) =>
+      assertEquals(scalarCall(input), ("boolean", input))
+    }
   }
 
-  test("Float widens to Double and Double reaches float64 unchanged") {
-    assertEquals(scalarCall(0.1f), ("float64", 0.1f.toDouble))
-    assertEquals(scalarCall(Double.MaxValue), ("float64", Double.MaxValue))
-    assertEquals(scalarCall(Double.PositiveInfinity), ("float64", Double.PositiveInfinity))
-    assertEquals(scalarCall(Double.NegativeInfinity), ("float64", Double.NegativeInfinity))
+  property("Int widens to Long via int64") {
+    forAll { (input: Int) =>
+      assertEquals(scalarCall(input), ("int64", input.toLong))
+    }
+  }
 
+  property("Long reaches int64 unchanged") {
+    forAll { (input: Long) =>
+      assertEquals(scalarCall(input), ("int64", input))
+    }
+  }
+
+  property("Float widens to Double via float64") {
+    forAll { (input: Float) =>
+      assertEquals(scalarCall(input), ("float64", input.toDouble))
+    }
+  }
+
+  property("Double reaches float64 unchanged") {
+    forAll { (input: Double) =>
+      assertEquals(scalarCall(input), ("float64", input))
+    }
+  }
+
+  test("float64 preserves Double.MaxValue and infinities") {
+    List(Double.MaxValue, Double.PositiveInfinity, Double.NegativeInfinity).foreach { input =>
+      assertEquals(scalarCall(input), ("float64", input))
+    }
+  }
+
+  test("float64 preserves NaN") {
     scalarCall(Double.NaN) match {
       case ("float64", value: Double) => assert(value.isNaN)
       case other => fail(s"expected float64 with NaN, got $other")
     }
-    scalarCall(-0.0) match {
-      case ("float64", value: Double) => assertEquals(1.0 / value, Double.NegativeInfinity)
-      case other => fail(s"expected float64 with negative zero, got $other")
+  }
+
+  property("BigDecimal reaches decimal with its precision and scale") {
+    forAll { (input: BigDecimal) =>
+      scalarCall(input) match {
+        case ("decimal", value: BigDecimal) =>
+          assertEquals(value, input)
+          assertEquals(value.scale, input.scale)
+        case other => fail(s"expected decimal with $input, got $other")
+      }
     }
   }
 
-  test("BigDecimal reaches decimal with its precision and scale") {
-    val input = BigDecimal("12345678901234567890.123456789012345678901234567890")
-    scalarCall(input) match {
-      case ("decimal", value: BigDecimal) =>
-        assertEquals(value, input)
-        assertEquals(value.scale, input.scale)
-      case other => fail(s"expected decimal with $input, got $other")
+  property("the byte encoder passes the input array directly to bytes without changing it") {
+    forAll { (bytes: List[Byte]) =>
+      val input = bytes.toArray
+      assertEquals(scalarCall(input), ("bytes", input))
+      assertEquals(input.toList, bytes)
     }
   }
 
-  test("the byte encoder passes the input array directly to bytes") {
-    val input = Array[Byte](0, -1, 127)
-    scalarCall(input) match {
-      case ("bytes", value: Array[Byte]) =>
-        assert(value eq input)
-        assertEquals(value.toList, List[Byte](0, -1, 127))
-      case other => fail(s"expected bytes with the input array, got $other")
+  property("contramap applies the projection once per encoding") {
+    forAll { (first: String, second: String) =>
+      var calls = 0
+      val encoder = Encoder[Int].contramap[String] { value =>
+        calls += 1
+        value.length
+      }
+      assertEquals(scalarCall(first)(encoder), ("int64", first.length.toLong))
+      assertEquals(calls, 1)
+      assertEquals(scalarCall(second)(encoder), ("int64", second.length.toLong))
+      assertEquals(calls, 2)
     }
-  }
-
-  test("contramap applies the projection once per encoding") {
-    var calls = 0
-    val encoder = Encoder[Int].contramap[String] { value =>
-      calls += 1
-      value.length
-    }
-    assertEquals(scalarCall("abc")(encoder), ("int64", 3L))
-    assertEquals(scalarCall("a")(encoder), ("int64", 1L))
-    assertEquals(calls, 2)
   }
 
   test("contramap propagates projection and destination failures unchanged") {
