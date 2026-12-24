@@ -17,9 +17,10 @@
 package org.typelevel.log4cats.encoding
 
 /**
- * Builds one array during an encoding invocation. Calls to `add` append in order. Call `result`
- * once after all writes and do not use the builder afterwards. It must not escape the invocation or
- * be used concurrently.
+ * Elements keep their insertion order.
+ *
+ * The encoder owns this builder for one `encode` call. Do not use it concurrently. Call `result()`
+ * once after the last write and never use the builder again.
  */
 trait ArrayBuilder[V] {
   def add(value: V): Unit

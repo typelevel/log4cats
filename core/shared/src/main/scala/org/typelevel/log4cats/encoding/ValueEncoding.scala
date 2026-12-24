@@ -17,19 +17,16 @@
 package org.typelevel.log4cats.encoding
 
 /**
- * Interprets encoded values in a destination's representation.
+ * Creates scalars, objects, and arrays in the destination's representation.
  *
- * Operations preserve the kind of input supplied to the destination: integers are passed as signed
- * 64-bit values, floating-point values as doubles, and decimals without conversion to doubles.
- * Destinations must document their mappings and limitations, including unsupported nesting, numeric
- * ranges, nonfinite numbers, null inputs, and binary data. The interface does not promise lossless
- * representation at every destination.
- *
- * Encoders must not retain builders beyond an encoding invocation or use a builder concurrently.
+ * Implementations must document how they map values to `V` and which inputs they support.
  */
 trait ValueEncoding[V] {
 
-  /** An explicit empty value, such as null at a JSON destination. This will not omit or remove a field when used in an object builder. */
+  /**
+   * An explicit empty value, such as JSON null. Use `put` to write it as a field value. To omit the
+   * field, skip `put`.
+   */
   def empty: V
 
   def text(value: String): V
@@ -38,7 +35,7 @@ trait ValueEncoding[V] {
   def float64(value: Double): V
   def decimal(value: BigDecimal): V
 
-  /** The input array is not copied by the stock encoder and must not be mutated during encoding. */
+  /** The caller owns the array. Read it without modifying it. Copy it if you need to keep it. */
   def bytes(value: Array[Byte]): V
 
   /** Starts an independent object builder. */

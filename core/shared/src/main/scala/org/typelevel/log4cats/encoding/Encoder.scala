@@ -17,16 +17,17 @@
 package org.typelevel.log4cats.encoding
 
 /**
- * An encoder from type `A` directly to a destination encoding without an intermediate
- * representation.
+ * Encodes values of type `A` directly to a destination representation.
  */
 trait Encoder[-A] {
+
   /**
-    * Encode a `value` of type `A` directly to representation `V` using the provided encoding `target`.
-    *
-    * Implementations of `encode` must be deterministic and have no side effects
-    * besides calling `target` methods. `value` must never be modified, as it may be 
-    * encoded multiple times.
+   * Encode a `value` of type `A` directly to representation `V` using the provided encoding
+   * `target`.
+   *
+   * Implementations of `encode` must be deterministic and have no side effects besides calling
+   * `target` methods. `value` must never be modified, as it may be encoded multiple times.
+   */
   def encode[V](value: A)(target: ValueEncoding[V]): V
 
   final def contramap[B](f: B => A): Encoder[B] = new Encoder[B] {

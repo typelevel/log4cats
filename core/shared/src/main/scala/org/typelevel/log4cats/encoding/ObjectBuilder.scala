@@ -17,9 +17,10 @@
 package org.typelevel.log4cats.encoding
 
 /**
- * Builds one object during an encoding invocation. Calls to `put` update this builder; the last
- * value for a repeated name wins. Field order is unspecified. Call `result` once after all writes
- * and do not use the builder afterwards. It must not escape the invocation or be used concurrently.
+ * The last value for each field wins. Field order is unspecified.
+ *
+ * The encoder owns this builder for one `encode` call. Do not use it concurrently. Call `result()`
+ * once after the last write and never use the builder again.
  */
 trait ObjectBuilder[V] {
   def put(name: String, value: V): Unit
